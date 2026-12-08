@@ -1,0 +1,3 @@
+<!doctype html><meta charset=utf-8><title>Gravity Edu</title><link rel=stylesheet href=style.css><div id=app></div><script type=module>import{setup,getSchool,$,esc}from'./gravity.js';
+function home(){const S=getSchool();$('#app').innerHTML=`<div class=card>${S.logo?`<img src="${esc(S.logo)}">`:''}<h2>${esc(S.name)}</h2><p style="text-align:center">Log in as</p><a href="student.html?school=${S.id}"><button>Student</button></a><a href="teacher.html?school=${S.id}"><button>Teacher</button></a><a href="admin.html?school=${S.id}"><button>Admin</button></a><button class=g id=cs>Change school</button></div>`;$('#cs').onclick=()=>{localStorage.removeItem('ge_school');location.reload()}}
+getSchool()?home():setup(home)</script>

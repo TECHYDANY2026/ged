@@ -1,0 +1,43 @@
+{
+ "productName": "Gravity Write",
+ "version": "1.0.0",
+ "identifier": "com.gravityedu.write",
+ "build": {
+  "frontendDist": "../src"
+ },
+ "app": {
+  "windows": [
+   {
+    "title": "Gravity Write",
+    "width": 1280,
+    "height": 820,
+    "minWidth": 900,
+    "minHeight": 600
+   }
+  ],
+  "security": {
+   "csp": null
+  }
+ },
+ "bundle": {
+  "active": true,
+  "targets": [
+   "nsis",
+   "deb"
+  ],
+  "icon": [
+   "icons/32x32.png",
+   "icons/128x128.png",
+   "icons/icon.ico"
+  ],
+  "shortDescription": "Word editor for Gravity Edu schools",
+  "longDescription": "Word editor for Gravity Edu schools",
+  "category": "Education",
+  "windows": {
+   "nsis": {
+    "installMode": "currentUser",
+    "displayLanguageSelector": true
+   }
+  }
+ }
+}
