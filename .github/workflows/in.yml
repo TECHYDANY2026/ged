@@ -1,0 +1,73 @@
+name: Build Tauri APKs (edu, library, write)
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - name: edu
+            path: ./apps/edu
+          - name: library
+            path: ./apps/library
+          - name: write
+            path: ./apps/write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Accept Android SDK Licenses & Install NDK
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
+
+      - name: Set up Rust & Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Install frontend dependencies
+        working-directory: ${{ matrix.app.path }}
+        run: npm install
+
+      - name: Initialize Android project (if not committed)
+        working-directory: ${{ matrix.app.path }}
+        run: |
+          if [ ! -d "src-tauri/gen/android" ]; then
+            npx tauri android init --ci
+          fi
+
+      - name: Build Debug APK (${{ matrix.app.name }})
+        working-directory: ${{ matrix.app.path }}
+        run: npx tauri android build --debug --ci
+
+      - name: Upload APK (${{ matrix.app.name }})
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.app.name }}-apk
+          path: ${{ matrix.app.path }}/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
